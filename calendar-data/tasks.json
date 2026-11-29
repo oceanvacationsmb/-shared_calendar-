@@ -252,6 +252,18 @@
       "created_at": "2026-11-29T18:45:47.084Z",
       "completed_at": null,
       "media": []
+    },
+    {
+      "id": "3c6ddf22-f80b-4215-a524-458aaef2e7f6",
+      "listing_id": "68db1a9bdeac7b0020520c32",
+      "property_name": "GC - 1463",
+      "task_text": "Get new rollers for the sliding door. Kevin is already aware.",
+      "assignee_name": null,
+      "created_by_name": null,
+      "status": "open",
+      "created_at": "2026-11-29T18:46:23.342Z",
+      "completed_at": null,
+      "media": []
     }
   ],
   "vendors": [
