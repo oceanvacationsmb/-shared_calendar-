@@ -266,6 +266,18 @@
       "created_at": "2026-11-29T18:46:23.342Z",
       "completed_at": null,
       "media": []
+    },
+    {
+      "id": "e4f1e779-3b17-4a67-adc9-446a08cf4edf",
+      "listing_id": "68db1a4bccc0790022ab8212",
+      "property_name": "MB - 2131",
+      "task_text": "Clean the wall",
+      "assignee_name": "Isaac",
+      "created_by_name": "Zack",
+      "status": "open",
+      "created_at": "2026-12-01T21:30:07.339Z",
+      "completed_at": null,
+      "media": []
     }
   ],
   "vendors": [
