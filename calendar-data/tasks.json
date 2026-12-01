@@ -211,10 +211,11 @@
       "task_text": "Check dishwasher\n1 tv remote isnt working",
       "assignee_name": null,
       "created_by_name": null,
-      "status": "open",
+      "status": "completed",
       "created_at": "2026-11-27T22:09:20.510Z",
-      "completed_at": null,
-      "media": []
+      "completed_at": "2026-12-01T18:11:56.611Z",
+      "media": [],
+      "completed_by_name": null
     },
     {
       "id": "9a209b7a-d249-4277-b10a-5a502a912932",
