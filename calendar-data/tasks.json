@@ -99,10 +99,11 @@
       "task_text": "Remove lockbox from door",
       "assignee_name": "Zack",
       "created_by_name": "Zack",
-      "status": "open",
+      "status": "completed",
       "created_at": "2026-11-25T20:49:39.874Z",
-      "completed_at": null,
-      "media": []
+      "completed_at": "2026-12-01T18:12:58.278Z",
+      "media": [],
+      "completed_by_name": "Zack"
     },
     {
       "id": "b7e01b7f-237e-4ce9-8557-741acf2b7ab9",
