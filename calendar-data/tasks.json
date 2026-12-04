@@ -239,10 +239,11 @@
       "task_text": "Fix the living room remote and the bathroom towel bar.",
       "assignee_name": null,
       "created_by_name": null,
-      "status": "open",
+      "status": "completed",
       "created_at": "2026-11-29T01:45:52.018Z",
-      "completed_at": null,
-      "media": []
+      "completed_at": "2026-12-04T03:45:26.912Z",
+      "media": [],
+      "completed_by_name": null
     },
     {
       "id": "ff0168e8-5fc3-41df-9d97-e448e5b880d8",
