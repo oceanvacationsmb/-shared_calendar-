@@ -136,10 +136,11 @@
       "task_text": "Clean the sofa, stair carpet, and second-floor carpet. Scheduled with DuraClean for Wednesday, December 2, 2026.",
       "assignee_name": "DuraClean",
       "created_by_name": "Zack",
-      "status": "open",
+      "status": "completed",
       "created_at": "2026-11-26T04:36:51.523Z",
-      "completed_at": null,
-      "media": []
+      "completed_at": "2026-12-04T03:45:22.273Z",
+      "media": [],
+      "completed_by_name": "DuraClean"
     },
     {
       "id": "157b6dac-5dd7-429c-9206-8cab5ea4e692",
