@@ -282,6 +282,18 @@
       "completed_at": "2026-12-01T21:55:03.238Z",
       "media": [],
       "completed_by_name": "Isaac"
+    },
+    {
+      "id": "bd1af6e6-ba2a-47d5-93c5-0343c27d6f8c",
+      "listing_id": "68db1a8377268a002104280b",
+      "property_name": "MB - 7500",
+      "task_text": "Replace front door smart-lock batteries (Guesty reports low battery). Verify normal operation after replacement.",
+      "assignee_name": null,
+      "created_by_name": "Ashley",
+      "status": "open",
+      "created_at": "2026-12-09T18:31:54.900Z",
+      "completed_at": null,
+      "media": []
     }
   ],
   "vendors": [
