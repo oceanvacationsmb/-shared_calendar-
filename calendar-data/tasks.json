@@ -309,6 +309,18 @@
       "completed_at": "2026-12-15T02:54:47.885Z",
       "media": [],
       "completed_by_name": null
+    },
+    {
+      "id": "e7151333-ac3a-4e92-bc3b-c756e95eeb0b",
+      "listing_id": "6abad24caf5ec30043a44f45",
+      "property_name": "MB-TUS-CR",
+      "task_text": "DESCRIPTIONS ASAP - SLEEPS 18 OR 17 AND COUNT BEDS",
+      "assignee_name": null,
+      "created_by_name": null,
+      "status": "open",
+      "created_at": "2026-12-15T02:55:38.429Z",
+      "completed_at": null,
+      "media": []
     }
   ],
   "vendors": [
