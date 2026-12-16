@@ -317,10 +317,11 @@
       "task_text": "DESCRIPTIONS ASAP - SLEEPS 18 OR 17 AND COUNT BEDS",
       "assignee_name": null,
       "created_by_name": null,
-      "status": "open",
+      "status": "completed",
       "created_at": "2026-12-15T02:55:38.429Z",
-      "completed_at": null,
-      "media": []
+      "completed_at": "2026-12-16T04:27:37.031Z",
+      "media": [],
+      "completed_by_name": null
     }
   ],
   "vendors": [
