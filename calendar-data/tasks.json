@@ -322,6 +322,18 @@
       "completed_at": "2026-12-16T04:27:37.031Z",
       "media": [],
       "completed_by_name": null
+    },
+    {
+      "id": "075a7693-be76-43d6-bb68-be8b0cf5c816",
+      "listing_id": "68db1a7fcc0288001b295813",
+      "property_name": "NMB - 400B",
+      "task_text": "Replace front door smart-lock batteries (Guesty reports low battery). Verify normal operation after replacement.",
+      "assignee_name": null,
+      "created_by_name": "Ashley",
+      "status": "open",
+      "created_at": "2026-12-19T12:33:50.852Z",
+      "completed_at": null,
+      "media": []
     }
   ],
   "vendors": [
