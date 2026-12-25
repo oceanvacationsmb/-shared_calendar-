@@ -189,7 +189,7 @@ async function initializeLocks() {
     } catch { /* Invalid or differently keyed caches never replace server data. */ }
     refreshLocksBtn.disabled = false;
     document.getElementById('connectLocksBtn').textContent = 'Lock connection';
-    return refreshLocks();
+    return checkLockFeed();
   }
 }
 
@@ -231,16 +231,18 @@ async function refreshLocks() {
     if (!response.ok) throw new Error('Lock feed returned HTTP ' + response.status);
     const data = await response.json();
     if (generation !== lockAccessGeneration) return;
+    if (data.ok === false || !Array.isArray(data.locks)) throw new Error('Invalid feed');
     if ((!data.capturedAt || !data.locks?.length) && lockStatuses.length) {
       lockFeedStale = true;
       lockRefreshStatus.textContent = `STALE: last collected ${lockObservationTime}. Waiting for a new browser upload.`;
-      return;
+      return data;
     }
     applyLockSnapshot(data);
     lockFeedStale = Boolean(data.stale);
-    if (lockFeedStale) lockRefreshStatus.textContent = lockObservationTime ? `STALE: last collected ${lockObservationTime}. Check Guesty sign-in.` : 'Waiting for the browser collector.';
+    if (lockFeedStale) lockRefreshStatus.textContent = lockObservationTime ? `STALE: last collected ${lockObservationTime}. Refresh locks for a new reading.` : 'Waiting for the browser collector.';
     if (properties.length) render({ preserveScroll: true });
     await saveLockCache(data, lockViewKey);
+    return data;
   } catch {
     if (generation !== lockAccessGeneration) return;
     lockFeedStale = true;
@@ -276,13 +278,27 @@ document.getElementById('connectLocksBtn').addEventListener('click', () => {
       else { localStorage.removeItem('ocean_lock_staff_key_v1'); localStorage.removeItem('ocean_lock_last_good_v2'); }
     } catch { /* Current-page access still works without browser storage. */ }
     document.getElementById('connectLocksBtn').textContent = 'Lock connection';
-    refreshLocksBtn.disabled = false; dialog.close(); refreshLocks();
+    refreshLocksBtn.disabled = false; dialog.close(); checkLockFeed();
   });
   dialog.showModal(); input.focus();
 });
-setInterval(() => {
-  if (lockViewKey && !refreshLocksBtn.disabled && !collectingFreshLocks) refreshLocks();
-}, 60000);
+// The desktop reader collects daily. Recover an empty server immediately,
+// but avoid reloading Guesty on every poll or from multiple calendar tabs.
+let nextLockRecovery = 0;
+async function checkLockFeed() {
+  if (!lockViewKey || refreshLocksBtn.disabled || collectingFreshLocks) return;
+  const generation = lockAccessGeneration;
+  const received = await refreshLocks();
+  if (!received || generation !== lockAccessGeneration || !lockViewKey || collectingFreshLocks) return;
+  if (received.capturedAt && received.locks.length && Date.now() - lockCapturedAt < 86400000) return;
+  const now = Date.now();
+  try { nextLockRecovery = Math.max(nextLockRecovery, Number(localStorage.getItem('ocean_lock_retry_after')) || 0); } catch {}
+  if (now < nextLockRecovery) return;
+  nextLockRecovery = now + 15 * 60000;
+  try { localStorage.setItem('ocean_lock_retry_after', String(nextLockRecovery)); } catch {}
+  await collectFreshLocks();
+}
+setInterval(checkLockFeed, 60000);
 
 function requestBrowserLockCollection() {
   return new Promise(resolve => {
@@ -300,26 +316,40 @@ function requestBrowserLockCollection() {
 refreshLocksBtn.addEventListener('click', async () => {
   if (collectingFreshLocks) return;
   if (!lockViewKey) return refreshLocks();
+  await refreshLocks();
+  if (lockViewKey) await collectFreshLocks();
+});
+
+async function collectFreshLocks() {
+  if (collectingFreshLocks || refreshLocksBtn.disabled) return;
+  const generation = lockAccessGeneration;
+  const savedStatus = lockObservationTime && lockFeedStale ? `STALE: last collected ${lockObservationTime}. ` : '';
   collectingFreshLocks = true;
   try {
-    await refreshLocks();
-    if (!lockViewKey) return;
     const previous = lockCapturedAt;
     refreshLocksBtn.disabled = true;
     lockRefreshStatus.textContent = 'Requesting fresh readings from Guesty...' + (lockObservationTime ? ` Last collected ${lockObservationTime}.` : '');
     const acknowledgement = await requestBrowserLockCollection();
-    if (!acknowledgement.ok) { lockRefreshStatus.textContent = acknowledgement.error + (lockObservationTime ? ` Last collected ${lockObservationTime}.` : ''); return; }
+    if (generation !== lockAccessGeneration) return;
+    if (!acknowledgement.ok) { lockRefreshStatus.textContent = savedStatus + acknowledgement.error + (!savedStatus && lockObservationTime ? ` Last collected ${lockObservationTime}.` : ''); return; }
     for (let attempt = 0; attempt < 25; attempt++) {
       await new Promise(resolve => setTimeout(resolve, 2000));
+      if (generation !== lockAccessGeneration) return;
       refreshLocksBtn.disabled = false;
       await refreshLocks();
+      if (generation !== lockAccessGeneration) return;
       if (lockCapturedAt > previous || !lockViewKey) return;
       refreshLocksBtn.disabled = true;
       lockRefreshStatus.textContent = 'Waiting for the fresh Guesty collection...' + (lockObservationTime ? ` Last collected ${lockObservationTime}.` : '');
     }
     lockRefreshStatus.textContent = 'No fresh upload received yet. Check the Lock Reader status.' + (lockObservationTime ? ` Last collected ${lockObservationTime}.` : '');
-  } finally { collectingFreshLocks = false; refreshLocksBtn.disabled = false; }
-});
+  } catch {
+    if (generation === lockAccessGeneration) lockRefreshStatus.textContent = savedStatus + 'Lock Reader unavailable. Check desktop Chrome.' + (!savedStatus && lockObservationTime ? ` Last collected ${lockObservationTime}.` : '');
+  } finally {
+    collectingFreshLocks = false;
+    if (generation === lockAccessGeneration) refreshLocksBtn.disabled = false;
+  }
+}
 
 async function loadSupportingData() {
   const version = ++supportingLoadVersion;
