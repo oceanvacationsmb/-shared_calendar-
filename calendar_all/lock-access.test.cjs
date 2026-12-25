@@ -51,3 +51,28 @@ test('a rejected stored key is removed; an unconfigured device sends no lock req
   await vm.runInContext('initializeLocks()', fresh.context);
   assert.equal(fresh.calls.length, 0);
 });
+test('empty feed requests recovery once, polls for the new batch and respects cooldown', async () => {
+  const {context} = setup('test-only');
+  let requests = 0, reads = 0;
+  context.setTimeout = callback => callback();
+  context.requestBrowserLockCollection = async () => { requests++; return {ok:true}; };
+  context.fetch = async () => ({ok:true,json:async()=> ++reads === 2 ?
+    {capturedAt:new Date().toISOString(),locks:[{listingId:'one',online:true}]} :
+    {capturedAt:null,locks:[]}});
+  await context.initializeLocks();
+  assert.equal(requests,1);
+  assert.equal(context.lockStatuses[0].listingId,'one');
+  await context.checkLockFeed();
+  assert.equal(requests,1);
+  assert.equal(context.lockStatuses.length,1);
+});
+test('daily collection is requested only when overdue', async () => {
+  const {context} = setup('test-only');
+  let requests = 0;
+  context.requestBrowserLockCollection = async () => { requests++; return {ok:false,error:'Reader unavailable'}; };
+  for (const hours of [25,2]) {
+    context.fetch = async () => ({ok:true,json:async()=>({capturedAt:new Date(Date.now()-hours*3600000).toISOString(),locks:[{listingId:'one',online:true}]})});
+    await context.initializeLocks();
+    assert.equal(requests,1);
+  }
+});

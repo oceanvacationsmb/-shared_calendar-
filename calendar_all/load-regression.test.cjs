@@ -8,16 +8,16 @@ async function scenario({ taskFails = false, pendingLocks = false, calendarFails
  const handlers = new Map();
  const storage = new Map();
  const requests = [];
- const revision = "a".repeat(40);
- let refAvailable = true;
+ storage.set('ocean_lock_staff_key_v1','test-only');
+
  let lockData = {ok:true,capturedAt:null,locks:[]};
  let taskServiceRecovered = false;
  function element(id) { if (!elements.has(id)) elements.set(id, {innerHTML:'',textContent:'',classList:{add(){},remove(){},toggle(){}},addEventListener(event, callback){handlers.set(`${String(id)}:${event}`,callback);},setAttribute(){},replaceChildren(){},append(){},before(){},scrollTo(){}}); return elements.get(id); }
- const context = vm.createContext({console, AbortController, AbortSignal, Date, Map, Set, localStorage:{getItem:key=>storage.get(key) ?? null,setItem:(key,value)=>storage.set(key,value)}, sessionStorage:{getItem(){return null;},setItem(){}}, document:{addEventListener(){},getElementById:element,createElement:()=>element(Symbol()),querySelector:element},window:{addEventListener(){}},requestAnimationFrame:()=>{},setTimeout:(fn,ms)=>{const timer=setTimeout(fn,ms); if(ms===5000)retries.push({fn,timer});return timer;},clearTimeout, fetch:async url=>{
+ const context = vm.createContext({setInterval(){},console, AbortController, AbortSignal, Date, Map, Set, localStorage:{removeItem:key=>storage.delete(key),getItem:key=>storage.get(key) ?? null,setItem:(key,value)=>storage.set(key,value)}, sessionStorage:{getItem(){return null;},setItem(){}}, document:{addEventListener(){},getElementById:element,createElement:()=>element(Symbol()),querySelector:element},window:{addEventListener(){}},requestAnimationFrame:()=>{},setTimeout:(fn,ms)=>{const timer=setTimeout(fn,ms); if(ms===5000)retries.push({fn,timer});return timer;},clearTimeout, fetch:async url=>{
   requests.push(url);
   if(url.includes('/warmup')) return {ok:true,json:async()=>({ok:true})};
-  if(url.includes('/git/ref/heads/lock-data')) return {ok:refAvailable,json:async()=>({object:{sha:revision}})};
-  if(url.includes('/lock-snapshot.json')) return pendingLocks ? new Promise(()=>{}) : {ok:lockData.ok,json:async()=>lockData};
+
+  if(url.includes('/api/lock-feed')) return pendingLocks ? new Promise(()=>{}) : {ok:lockData.ok,json:async()=>lockData};
   if(url.includes('/calendar-all') && cachedCalendar) return new Promise(()=>{});
   if(url.includes('/calendar-all')) return {ok:!calendarFails,json:async()=>calendarFails?{ok:false,message:'Unavailable'}:{ok:true,properties:[{listingId:'example'}]}};
   if(taskFails && !taskServiceRecovered && url.includes('/calendar-task')) return {ok:false,json:async()=>({ok:false,message:'fetch failed'})};
@@ -38,33 +38,15 @@ async function scenario({ taskFails = false, pendingLocks = false, calendarFails
  if(testLockButton) {
   requests.length = 0;
   lockData = {ok:true,capturedAt:"2026-11-25T12:00:00-05:00",locks:[{listingId:"example",batteryPercent:87,online:true}]};
+  vm.runInContext('requestBrowserLockCollection = async () => ({ok:false,error:"Reader unavailable"})',context);
   await handlers.get("refreshLocksBtn:click")();
-  assert.equal(requests.length,2);
-  assert.match(requests[0], /git\/ref\/heads\/lock-data$/);
-  assert.ok(requests[1].includes(`/${revision}/calendar-data/lock-snapshot.json?v=`));
+  assert.equal(requests.length,1);
+  assert.ok(requests[0].endsWith('/api/lock-feed'));
   assert.equal(vm.runInContext('getLockStatusForProperty({listingId:"example"}).batteryPercent',context),87);
-  assert.match(element('lockRefreshStatus').textContent,/Lock readings as of/);
-  refAvailable = false;
   lockData = {ok:true,capturedAt:null,locks:[]};
   await handlers.get("refreshLocksBtn:click")();
-  assert.ok(requests.at(-1).includes("/lock-data/calendar-data/lock-snapshot.json?v="));
-  await handlers.get("refreshLocksBtn:click")();
   assert.equal(vm.runInContext('getLockStatusForProperty({listingId:"example"}).batteryPercent',context),87);
-  assert.match(element('lockRefreshStatus').textContent,/Showing readings/);
-  requests.length = 0;
-  vm.runInContext('lockStatuses = []; lockCapturedAt = 0; initializeLocks();',context);
-  assert.equal(requests.length,0);
-  assert.equal(vm.runInContext('getLockStatusForProperty({listingId:"example"}).batteryPercent',context),87);
-
-  lockData = {ok:false,message:"Rate limited"};
-  vm.runInContext('lockCalendarDay = () => "2099-01-01";',context);
-  await vm.runInContext('initializeLocks()',context);
-  assert.equal(requests.length,2);
-  assert.equal(vm.runInContext('getLockStatusForProperty({listingId:"example"}).batteryPercent',context),87);
-  await vm.runInContext('initializeLocks()',context);
-  assert.equal(requests.length,2);
-  await handlers.get("refreshLocksBtn:click")();
-  assert.equal(requests.length,4);
+  assert.match(element('lockRefreshStatus').textContent,/Reader unavailable/);
  }
  if(recoverAutomatically) {
   taskServiceRecovered=true;
