@@ -334,6 +334,18 @@
       "created_at": "2026-12-19T12:33:50.852Z",
       "completed_at": null,
       "media": []
+    },
+    {
+      "id": "51657c57-d89d-40f6-8acc-4ab695c9531d",
+      "listing_id": "68db1a9faae7e80013b0929e",
+      "property_name": "MB - Tuscan B",
+      "task_text": "Inspect and tighten/repair the shaky kitchen table leg. Guest reported the table leg is a little shaky on Dec 25. Verify table is stable and safe.",
+      "assignee_name": null,
+      "created_by_name": "Ashley",
+      "status": "open",
+      "created_at": "2026-12-25T18:22:11.133Z",
+      "completed_at": null,
+      "media": []
     }
   ],
   "vendors": [
