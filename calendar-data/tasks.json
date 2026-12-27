@@ -383,6 +383,18 @@
       "created_at": "2026-12-27T19:19:14.394Z",
       "completed_at": null,
       "media": []
+    },
+    {
+      "id": "0899b91c-1b84-42b6-b361-ba64041ff228",
+      "listing_id": "68db1aa7aae7e80013b094d9",
+      "property_name": "NMB - 400A",
+      "task_text": "Check the laundry machine and verify it is working properly.",
+      "assignee_name": null,
+      "created_by_name": "Ashley",
+      "status": "open",
+      "created_at": "2026-12-27T19:48:45.296Z",
+      "completed_at": null,
+      "media": []
     }
   ],
   "vendors": [
