@@ -366,10 +366,11 @@
       "task_text": "Clean laundry room wall mold. Fix 3rd floor balcony door,  front door battaries",
       "assignee_name": "Matan",
       "created_by_name": "Zack",
-      "status": "open",
+      "status": "completed",
       "created_at": "2026-12-27T05:59:02.555Z",
-      "completed_at": null,
-      "media": []
+      "completed_at": "2026-12-27T06:04:27.899Z",
+      "media": [],
+      "completed_by_name": "Matan"
     }
   ],
   "vendors": [
