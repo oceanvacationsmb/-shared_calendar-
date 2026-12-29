@@ -752,7 +752,19 @@ async function buildCalendarResponse(reportKey, req) {
     res.listingId
   );
 
-  const properties = buildPropertiesFromReservations(reservations, start, end);
+  let properties = buildPropertiesFromReservations(reservations, start, end);
+  let directoryWarning;
+  if (reportKey === GUESTY_ALL_REPORT_API_KEY) {
+    try {
+      const response = await fetch('https://ocean-pricing.onrender.com/api/calendar-properties', { signal: AbortSignal.timeout(45000) });
+      if (!response.ok) throw new Error('Directory request failed');
+      const directory = await response.json();
+      if (!directory.ok || !Array.isArray(directory.properties)) throw new Error('Invalid directory');
+      properties = require('./calendar-property-directory').mergeProperties(properties, directory.properties, start, end, buildDailyEvents);
+    } catch {
+      directoryWarning = 'Additional properties without report reservations could not be loaded. Existing report bookings are unchanged.';
+    }
+  }
 
   return {
     ok: true,
@@ -765,6 +777,7 @@ async function buildCalendarResponse(reportKey, req) {
       totalReservations: reservations.length,
       confirmedReservations: confirmed.length,
       count: properties.length,
+      ...(directoryWarning ? { directoryWarning } : {}),
       properties
     }
   };
