@@ -430,6 +430,18 @@
         }
       ],
       "completed_by_name": null
+    },
+    {
+      "id": "4b9091cf-1b46-486a-b424-71e8bf91cec1",
+      "listing_id": "68db1a97ce9351001a8c03f9",
+      "property_name": "MB - Tuscan A",
+      "task_text": "URGENT – Before Dec 30 check-in: inspect and secure the broken upper window glass behind the couch on the main floor (confirmed by Zack during Dec 29 inspection). Keep guests away from the affected area until a qualified repair/safety check confirms it is safe. Arrange repair and confirm readiness before the next arrival.",
+      "assignee_name": null,
+      "created_by_name": "Ashley",
+      "status": "open",
+      "created_at": "2026-12-30T00:09:44.279Z",
+      "completed_at": null,
+      "media": []
     }
   ],
   "vendors": [
