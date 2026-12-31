@@ -7,7 +7,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <link rel="stylesheet" href="./style.css?v=6" />
+  <link rel="stylesheet" href="./style.css?v=7" />
 </head>
 <body>
   <main class="settings-page">
@@ -35,17 +35,20 @@
 
     <section class="settings-card">
       <div class="section-title">
-        <h2>LOCKS API</h2>
+        <h2>LOCKS / GUESTY API</h2>
+        <p>Ocean Pricing backend · shared Guesty connection</p>
         <a class="inline-link" href="https://app.guesty.com/integrations/guesty-locks-manager/locks/linked" target="_blank" rel="noreferrer">Click here to access locks page</a>
       </div>
       <label>
-        <span>LOCKS API</span>
-        <textarea id="locksApiBearer" rows="5" placeholder="Paste locks API key"></textarea>
+        <span>GUESTY CLIENT ID</span>
+        <input id="locksClientId" type="password" autocomplete="new-password" spellcheck="false" placeholder="New Guesty client ID" />
       </label>
       <label>
-        <span>LOCKS COOKIE</span>
-        <textarea id="locksApiCookie" rows="5" placeholder="Paste cookie only if needed"></textarea>
+        <span>GUESTY CLIENT SECRET</span>
+        <input id="locksClientSecret" type="password" autocomplete="new-password" spellcheck="false" placeholder="New Guesty client secret" />
       </label>
+      <div class="actions"><button id="saveLocksBtn" type="button">Save Locks API</button><button id="checkLocksBtn" type="button">Check backend</button></div>
+      <div id="locksStatusBox" class="status-box hidden" role="status"></div>
     </section>
 
     <section class="settings-card">
@@ -61,16 +64,15 @@
         <span>GUESTY CLIENT SECRET</span>
         <textarea id="gapsClientSecret" rows="4" placeholder="Paste Guesty client secret"></textarea>
       </label>
+      <div class="actions">
+        <button id="loadBtn" type="button">Load Current</button>
+        <button id="saveBtn" type="button">Save Gaps API</button>
+      </div>
     </section>
-
-    <div class="actions">
-      <button id="loadBtn" type="button">Load Current</button>
-      <button id="saveBtn" type="button">Save To Render</button>
-    </div>
 
     <div id="statusBox" class="status-box hidden"></div>
   </main>
 
-  <script src="./app.js?v=6"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>

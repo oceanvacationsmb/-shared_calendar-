@@ -52,6 +52,11 @@ const RENDER_API_KEY = process.env.RENDER_API_KEY || "";
 const RENDER_SERVICE_ID = process.env.RENDER_SERVICE_ID || process.env.RENDER_SHARED_CALENDAR_SERVICE_ID || "";
 const RENDER_GAPS_SERVICE_ID = process.env.RENDER_GAPS_SERVICE_ID || "";
 const RENDER_API_BASE_URL = "https://api.render.com/v1";
+const { createLocksRenderSettings, mountLocksRenderSettings } = require('./locks-render-settings');
+mountLocksRenderSettings(app, requireSettingsAdmin, createLocksRenderSettings({
+  request: renderApiRequest,
+  serviceId: process.env.RENDER_LOCKS_SERVICE_ID || process.env.RENDER_OCEAN_PRICING_SERVICE_ID || ''
+}));
 const REVENUE_AIRBNB_LISTING_ID = process.env.REVENUE_AIRBNB_LISTING_ID || "709057072852697080";
 const REVENUE_STAY_NIGHTS = Number(process.env.REVENUE_STAY_NIGHTS || 5);
 
@@ -1902,6 +1907,7 @@ app.post("/api/settings/render-env", requireSettingsAdmin, async (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
+if (require.main === module) app.listen(PORT, () => {
   console.log(`Shared Calendar API running on port ${PORT}`);
 });
+module.exports = { app };

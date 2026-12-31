@@ -3,8 +3,11 @@ const STORAGE_KEY = "ocean_settings_admin_key";
 
 const settingsAdminKey = document.getElementById("settingsAdminKey");
 const rememberAdminKey = document.getElementById("rememberAdminKey");
-const locksApiBearer = document.getElementById("locksApiBearer");
-const locksApiCookie = document.getElementById("locksApiCookie");
+const locksClientId = document.getElementById("locksClientId");
+const locksClientSecret = document.getElementById("locksClientSecret");
+const saveLocksBtn = document.getElementById("saveLocksBtn");
+const checkLocksBtn = document.getElementById("checkLocksBtn");
+const locksStatusBox = document.getElementById("locksStatusBox");
 const gapsClientId = document.getElementById("gapsClientId");
 const gapsClientSecret = document.getElementById("gapsClientSecret");
 const loadBtn = document.getElementById("loadBtn");
@@ -34,6 +37,63 @@ settingsAdminKey.addEventListener("input", () => {
 
 loadBtn.addEventListener("click", loadCurrentSettings);
 saveBtn.addEventListener("click", saveSettings);
+saveLocksBtn.addEventListener("click", saveLocksSettings);
+checkLocksBtn.addEventListener("click", checkLocksSettings);
+let locksDeployTimer, locksDeployChecks = 0;
+
+function locksStatus(message, error = false) {
+  locksStatusBox.textContent = message;
+  locksStatusBox.className = `status-box ${error ? 'error' : 'ok'}`;
+}
+
+async function checkLocksSettings() {
+  if (!requireAdminKey()) return;
+  checkLocksBtn.disabled = true;
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/settings/locks-env`, { headers: adminHeaders(), cache: 'no-store' });
+    const data = await parseJsonResponse(response);
+    if (data.deploying) {
+      locksStatus('Guesty credentials saved. Ocean Pricing backend deployment is running.');
+      saveLocksBtn.disabled = true;
+    } else if (data.deployStatus === 'live') {
+      locksStatus('Ocean Pricing backend is live with the updated Guesty credentials.');
+      saveLocksBtn.disabled = false;
+    } else if (data.deployStatus) {
+      locksStatus(`Backend deployment ended: ${data.deployStatus}. Activation is not confirmed.`, true);
+      saveLocksBtn.disabled = false;
+    } else {
+      locksStatus('Ocean Pricing backend connected. Guesty credentials update here; Gaps credentials stay separate.');
+      saveLocksBtn.disabled = false;
+    }
+    clearTimeout(locksDeployTimer);
+    if (data.deploying && locksDeployChecks++ < 40) locksDeployTimer = setTimeout(checkLocksSettings, 15000);
+  } catch (error) {
+    locksStatus(error.message || 'Could not check backend connection.', true);
+  } finally { checkLocksBtn.disabled = false; }
+}
+
+async function saveLocksSettings() {
+  if (!requireAdminKey()) return;
+  const body = { GUESTY_CLIENT_ID: locksClientId.value.trim(), GUESTY_CLIENT_SECRET: locksClientSecret.value.trim() };
+  if (!body.GUESTY_CLIENT_ID || !body.GUESTY_CLIENT_SECRET) return locksStatus('Enter both new Guesty credentials.', true);
+  saveLocksBtn.disabled = true;
+  locksDeployChecks = 0;
+  locksClientId.value = ''; locksClientSecret.value = '';
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/settings/locks-env`, { method: 'POST', headers: adminHeaders(), body: JSON.stringify(body) });
+    await parseJsonResponse(response);
+    locksStatus('Saved to Ocean Pricing backend environment. Deployment started.');
+    clearTimeout(locksDeployTimer);
+    locksDeployTimer = setTimeout(checkLocksSettings, 15000);
+  } catch (error) {
+    locksStatus(error.message || 'Could not save Guesty credentials.', true);
+    saveLocksBtn.disabled = false;
+  } finally { body.GUESTY_CLIENT_ID = ''; body.GUESTY_CLIENT_SECRET = ''; }
+}
+
+window.addEventListener('pagehide', () => {
+  clearTimeout(locksDeployTimer); locksClientId.value = ''; locksClientSecret.value = '';
+});
 
 function adminHeaders() {
   return {
@@ -96,14 +156,6 @@ async function loadCurrentSettings() {
     const data = await parseJsonResponse(response);
     const values = data.values || {};
 
-    locksApiBearer.value = "";
-    locksApiCookie.value = "";
-    locksApiBearer.placeholder = values.LOCKS_API_BEARER
-      ? `Current saved: ${values.LOCKS_API_BEARER}`
-      : "Paste locks API key";
-    locksApiCookie.placeholder = values.LOCKS_API_COOKIE
-      ? `Current saved: ${values.LOCKS_API_COOKIE}`
-      : "Paste cookie only if needed";
     gapsClientId.value = "";
     gapsClientSecret.value = "";
     gapsClientId.placeholder = values.GUESTY_CLIENT_ID
@@ -118,6 +170,7 @@ async function loadCurrentSettings() {
       : "Render API key or service id is missing.";
 
     showStatus(`Current settings loaded. ${renderMessage}`);
+    await checkLocksSettings();
   } catch (err) {
     showStatus(err.message || "Failed to load current settings.", "error");
   } finally {
@@ -130,8 +183,6 @@ async function saveSettings() {
   if (!requireAdminKey()) return;
 
   const body = {
-    LOCKS_API_BEARER: locksApiBearer.value,
-    LOCKS_API_COOKIE: locksApiCookie.value,
     GUESTY_CLIENT_ID: gapsClientId.value,
     GUESTY_CLIENT_SECRET: gapsClientSecret.value
   };
@@ -154,6 +205,6 @@ async function saveSettings() {
     showStatus(err.message || "Failed to save settings.", "error");
   } finally {
     saveBtn.disabled = false;
-    saveBtn.textContent = "Save To Render";
+    saveBtn.textContent = "Save Gaps API";
   }
 }

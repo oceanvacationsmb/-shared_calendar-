@@ -141,12 +141,9 @@ textarea:focus {
 }
 
 .actions {
-  position: sticky;
-  bottom: 0;
   display: flex;
   gap: 12px;
   padding: 14px 0 0;
-  background: linear-gradient(to top, #f7f8fb 70%, rgba(247, 248, 251, 0));
 }
 
 button {
@@ -161,7 +158,7 @@ button {
   cursor: pointer;
 }
 
-#saveBtn {
+#saveBtn, #saveLocksBtn {
   background: #ea580c;
   border-color: #ea580c;
   color: #ffffff;
@@ -219,5 +216,11 @@ button:disabled {
   .actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+
+  .actions button {
+    padding: 0 10px;
+    font-size: 14px;
+    line-height: 1.35;
   }
 }
