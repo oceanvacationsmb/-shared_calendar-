@@ -282,7 +282,7 @@ document.getElementById('connectLocksBtn').addEventListener('click', () => {
   });
   dialog.showModal(); input.focus();
 });
-// The desktop reader collects daily. Recover an empty server immediately,
+// The desktop reader collects every two hours. Recover an empty server immediately,
 // but avoid reloading Guesty on every poll or from multiple calendar tabs.
 let nextLockRecovery = 0;
 async function checkLockFeed() {
@@ -290,11 +290,11 @@ async function checkLockFeed() {
   const generation = lockAccessGeneration;
   const received = await refreshLocks();
   if (!received || generation !== lockAccessGeneration || !lockViewKey || collectingFreshLocks) return;
-  if (received.capturedAt && received.locks.length && Date.now() - lockCapturedAt < 86400000) return;
+  if (received.capturedAt && received.locks.length && Date.now() - lockCapturedAt < 2 * 3600000) return;
   const now = Date.now();
   try { nextLockRecovery = Math.max(nextLockRecovery, Number(localStorage.getItem('ocean_lock_retry_after')) || 0); } catch {}
   if (now < nextLockRecovery) return;
-  nextLockRecovery = now + 15 * 60000;
+  nextLockRecovery = now + 2 * 3600000;
   try { localStorage.setItem('ocean_lock_retry_after', String(nextLockRecovery)); } catch {}
   await collectFreshLocks();
 }
@@ -365,7 +365,7 @@ async function collectFreshLocks() {
     }
     const collector = await requestBrowserLockStatus();
     if (generation !== lockAccessGeneration) return;
-    lockRefreshStatus.textContent = (collector.ok && collector.status ? 'No fresh upload received. Lock Reader: ' + collector.status : 'No fresh upload received. Reload Lock Reader 0.4.0 and this calendar, then refresh.') +
+    lockRefreshStatus.textContent = (collector.ok && collector.status ? 'No fresh upload received. Lock Reader: ' + collector.status : 'No fresh upload received. Reload Lock Reader 0.4.1 and this calendar, then refresh.') +
       (lockObservationTime ? ` Last collected ${lockObservationTime}.` : '');
   } catch {
     if (generation === lockAccessGeneration) lockRefreshStatus.textContent = savedStatus + 'Lock Reader unavailable. Check desktop Chrome.' + (!savedStatus && lockObservationTime ? ` Last collected ${lockObservationTime}.` : '');
