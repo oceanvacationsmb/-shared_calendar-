@@ -8,6 +8,7 @@ require("dotenv").config();
 
 const app = express();
 
+require("./inbox").mount(app, { express, requireSettingsAdmin, supabaseRequest });
 app.use(cors());
 app.use(express.json({ limit: "75mb" }));
 if (process.env.TASK_STORAGE === "github") {
