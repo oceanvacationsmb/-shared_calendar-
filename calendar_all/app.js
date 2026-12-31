@@ -320,6 +320,19 @@ refreshLocksBtn.addEventListener('click', async () => {
   if (lockViewKey) await collectFreshLocks();
 });
 
+function requestBrowserLockStatus() {
+  return new Promise(resolve => {
+    const requestId = crypto.randomUUID();
+    const finish = result => { clearTimeout(timer); window.removeEventListener('message', listener); resolve(result); };
+    const listener = event => {
+      if (event.source === window && event.origin === location.origin && event.data?.type === 'OV_LOCK_STATUS_ACK' && event.data.requestId === requestId) finish(event.data);
+    };
+    const timer = setTimeout(() => finish({ ok: false }), 1500);
+    window.addEventListener('message', listener);
+    window.postMessage({ type: 'OV_REQUEST_LOCK_STATUS', requestId }, location.origin);
+  });
+}
+
 async function collectFreshLocks() {
   if (collectingFreshLocks || refreshLocksBtn.disabled) return;
   const generation = lockAccessGeneration;
@@ -339,10 +352,21 @@ async function collectFreshLocks() {
       await refreshLocks();
       if (generation !== lockAccessGeneration) return;
       if (lockCapturedAt > previous || !lockViewKey) return;
+      if (attempt % 3 === 0) {
+        const collector = await requestBrowserLockStatus();
+        if (generation !== lockAccessGeneration) return;
+        if (collector.ok && collector.failed) {
+          lockRefreshStatus.textContent = collector.status + (lockObservationTime ? ` Last collected ${lockObservationTime}.` : '');
+          return;
+        }
+      }
       refreshLocksBtn.disabled = true;
       lockRefreshStatus.textContent = 'Waiting for the fresh Guesty collection...' + (lockObservationTime ? ` Last collected ${lockObservationTime}.` : '');
     }
-    lockRefreshStatus.textContent = 'No fresh upload received yet. Check the Lock Reader status.' + (lockObservationTime ? ` Last collected ${lockObservationTime}.` : '');
+    const collector = await requestBrowserLockStatus();
+    if (generation !== lockAccessGeneration) return;
+    lockRefreshStatus.textContent = (collector.ok && collector.status ? 'No fresh upload received. Lock Reader: ' + collector.status : 'No fresh upload received. Reload Lock Reader 0.4.0 and this calendar, then refresh.') +
+      (lockObservationTime ? ` Last collected ${lockObservationTime}.` : '');
   } catch {
     if (generation === lockAccessGeneration) lockRefreshStatus.textContent = savedStatus + 'Lock Reader unavailable. Check desktop Chrome.' + (!savedStatus && lockObservationTime ? ` Last collected ${lockObservationTime}.` : '');
   } finally {

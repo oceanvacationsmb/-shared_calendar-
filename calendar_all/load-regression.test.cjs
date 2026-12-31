@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const source = fs.readFileSync('calendar_all/app.js', 'utf8').replace(/^(?:initializeLocks|loadCalendar)\(\);$/gm, '');
-async function scenario({ taskFails = false, pendingLocks = false, calendarFails = false, recoverAutomatically = false, cachedCalendar = false, testLockButton = false }) {
+async function scenario({ taskFails = false, pendingLocks = false, calendarFails = false, recoverAutomatically = false, cachedCalendar = false, testLockButton = false, testCollectorError = false }) {
  const elements = new Map();
  const retries = [];
  const handlers = new Map();
@@ -48,6 +48,14 @@ async function scenario({ taskFails = false, pendingLocks = false, calendarFails
   assert.equal(vm.runInContext('getLockStatusForProperty({listingId:"example"}).batteryPercent',context),87);
   assert.match(element('lockRefreshStatus').textContent,/Reader unavailable/);
  }
+ if(testCollectorError) {
+  lockData = {ok:true,capturedAt:"2026-11-25T12:00:00-05:00",locks:[{listingId:"example",batteryPercent:87,online:true}]};
+  vm.runInContext('requestBrowserLockCollection = async () => ({ok:true}); requestBrowserLockStatus = async () => ({ok:true,failed:true,status:"Guesty returned a partial lock list."})',context);
+  await handlers.get("refreshLocksBtn:click")();
+  assert.match(element('lockRefreshStatus').textContent,/Guesty returned a partial lock list/);
+  assert.equal(vm.runInContext('getLockStatusForProperty({listingId:"example"}).batteryPercent',context),87);
+  assert.equal(vm.runInContext('collectingFreshLocks',context),false);
+ }
  if(recoverAutomatically) {
   taskServiceRecovered=true;
   await Promise.all(retries.map(({fn,timer})=>{clearTimeout(timer);return fn();}));
@@ -59,6 +67,7 @@ async function scenario({ taskFails = false, pendingLocks = false, calendarFails
 (async()=>{
  await scenario({taskFails:true});
  await scenario({testLockButton:true});
+ await scenario({testCollectorError:true});
  await scenario({calendarFails:true});
  await scenario({pendingLocks:true});
  await scenario({taskFails:true,recoverAutomatically:true});
