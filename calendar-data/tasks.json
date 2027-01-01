@@ -446,6 +446,18 @@
       "completed_at": "2026-12-31T03:10:39.138Z",
       "media": [],
       "completed_by_name": null
+    },
+    {
+      "id": "cd585c82-e517-49b2-8466-d31c1e7509da",
+      "listing_id": "694b01fa4449ce002bbbe914",
+      "property_name": "NMB - 508/1-33S",
+      "task_text": "Replace front door smart-lock batteries (Guesty reports low battery). Verify normal operation after replacement.",
+      "assignee_name": null,
+      "created_by_name": "Ashley",
+      "status": "open",
+      "created_at": "2027-01-01T12:34:21.828Z",
+      "completed_at": null,
+      "media": []
     }
   ],
   "vendors": [
